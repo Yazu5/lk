@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>The Lily</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { 
+    box-sizing: border-box; margin: 0; padding: 0; 
+    user-select: none; -webkit-user-select: none; 
+    -webkit-tap-highlight-color: transparent; 
+  }
+
+  body {
+    font-family: 'Roboto Slab', serif;
+    background: #000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    height: 100vh; color: white; overflow: hidden; position: relative;
+    transition: background 2s ease;
+  }
+
+  .christmas-bg { 
+    background: radial-gradient(circle at center, #3a0d0d, #1a472a, #000) !important; 
+  }
+
+  #fwCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+  /* LILY MAIN CHARACTER */
+  .flower-container {
+    position: absolute; bottom: -50px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 2; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  .lily { position: relative; transform-origin: bottom center; animation: sway 6s ease-in-out infinite; }
+  .stem { 
+    width: 10px; height: 100vh; 
+    background: linear-gradient(to top, #051a0d, #1a4d2e); 
+    box-shadow: 0 0 20px rgba(0,255,100,0.3);
+  }
+
+  .petal-container { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+
+  .petal {
+    position: absolute; width: 110px; height: 220px;
+    background: linear-gradient(to top, #ffffff, #ffeef2, #ffb6c1);
+    border-radius: 50% 50% 20% 20%; transform-origin: bottom center;
+    opacity: 0.98; border: 1px solid rgba(255,255,255,0.7);
+    filter: drop-shadow(0 0 30px rgba(255, 182, 193, 0.8));
+  }
+
+  .petal:nth-child(1) { transform: rotate(0deg) translateY(-25px); }
+  .petal:nth-child(2) { transform: rotate(72deg) translateY(-25px); }
+  .petal:nth-child(3) { transform: rotate(144deg) translateY(-25px); }
+  .petal:nth-child(4) { transform: rotate(216deg) translateY(-25px); }
+  .petal:nth-child(5) { transform: rotate(288deg) translateY(-25px); }
+
+  .center {
+    position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+    width: 45px; height: 45px; background: radial-gradient(#fff700, #ff8c00);
+    border-radius: 50%; box-shadow: 0 0 50px #ffd700; z-index: 3;
+  }
+
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+  .pass-ui {
+    position: relative; z-index: 10; text-align: center;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(15px);
+    padding: 35px 25px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1);
+    width: 85%; max-width: 320px; transition: opacity 1s ease;
+  }
+  
+  h2 { font-size: 14px; letter-spacing: 4px; margin-bottom: 20px; color: #fff; }
+
+  input {
+    width: 100%; padding: 15px; border-radius: 30px; border: 2px solid #ffb6c1;
+    background: rgba(0,0,0,0.8); color: white; text-align: center;
+    font-size: 18px; outline: none; margin-bottom: 20px;
+  }
+
+  .btn {
+    width: 100%; padding: 15px; border-radius: 30px; border: none;
+    background: linear-gradient(135deg, #ffb6c1, #ff8c00);
+    color: #000; font-weight: 900; font-size: 16px; cursor: pointer;
+    text-decoration: none; display: inline-block;
+  }
+
+  #seeLetterBtn {
+    display: none; position: absolute; bottom: 50px; z-index: 100;
+    width: 200px; opacity: 0; transition: opacity 1s ease;
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="fwCanvas"></canvas>
+
+  <div class="flower-container">
+    <div class="lily">
+      <div class="petal-container">
+        <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="center"></div>
+      </div>
+      <div class="stem"></div>
+    </div>
+  </div>
+
+  <div class="pass-ui" id="ui">
+    <div id="inputArea">
+      <h2>TYPE THE PASSWORD</h2>
+      <input type="password" id="passInput" placeholder="••••••••">
+      <button class="btn" onclick="check()">ENTER</button>
+      <p id="msg" style="margin-top:10px; font-size:12px; height: 15px;"></p>
+    </div>
+  </div>
+
+  <div id="seeLetterBtn">
+    <a href="https://yazu5.github.io/zanie/" class="btn">SEE LETTER</a>
+  </div>
+
+  <script>
+    // SYNTHESIZED SOUND (No file needed)
+    let audioCtx = null;
+    function playPopSound() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    function check() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const input = document.getElementById("passInput").value.trim().toUpperCase();
+      if (input === "CHRISTMAS") {
+        document.body.classList.add("christmas-bg");
+        document.getElementById("ui").style.opacity = "0";
+        setTimeout(() => {
+          document.getElementById("ui").style.display = "none";
+          const linkBtn = document.getElementById("seeLetterBtn");
+          linkBtn.style.display = "block";
+          setTimeout(() => { linkBtn.style.opacity = "1"; }, 50);
+        }, 1000);
+        startFireworks();
+      } else {
+        document.getElementById("msg").textContent = "TRY AGAIN";
+        document.getElementById("msg").style.color = "#ff4d4d";
+        document.getElementById("passInput").value = "";
+      }
+    }
+
+    // FIREWORKS
+    const canvas = document.getElementById('fwCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x; this.y = y; this.color = color;
+        this.velocity = { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 6 };
+        this.alpha = 1;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = this.color; ctx.fill();
+      }
+      update() { this.x += this.velocity.x; this.y += this.velocity.y; this.alpha -= 0.012; }
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, i) => { if(p.alpha > 0) { p.update(); p.draw(); } else { particles.splice(i, 1); }});
+      requestAnimationFrame(animate);
+    }
+
+    function startFireworks() {
+      animate();
+      setInterval(() => {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * (canvas.height/2.5);
+        const color = `hsl(${Math.random() * 360}, 100%, 75%)`;
+        
+        playPopSound(); // This triggers the internal synthesized pop
+
+        for(let i=0; i<30; i++) particles.push(new Particle(x, y, color));
+      }, 900);
+    }
+  </script>
+</body>
+</html>
